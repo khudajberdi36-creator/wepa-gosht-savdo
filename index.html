@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halol Go'sht | Qassob</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ========== PUBLIC SITE ========== -->
+<div id="app">
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <span class="nav-logo-icon">&#127829;</span>
+      <span class="nav-logo-text" id="nav-shop-name">Halol Go'sht</span>
+    </div>
+    <div class="nav-links" id="nav-links">
+      <a href="#hero-section" onclick="UI.closeMenu()">Bosh sahifa</a>
+      <a href="#prices-section" onclick="UI.closeMenu()">Narxlar</a>
+      <a href="#calc-section" onclick="UI.closeMenu()">Kalkulyator</a>
+      <a href="#location-section" onclick="UI.closeMenu()">Manzil</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="nav-admin-btn" onclick="App.showPage('login')">&#9881;</button>
+      <!-- Hamburger — faqat mobil -->
+      <button class="nav-burger" id="nav-burger" onclick="UI.toggleMenu()" aria-label="Menyu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero-section">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-badge animate-fade-in">
+        <span class="pulse-dot"></span>
+        <span id="hero-status-text">Jonli holat yuklanmoqda...</span>
+      </div>
+      <h1 class="hero-title animate-slide-up" id="hero-shop-name">Halol Go'sht</h1>
+      <p class="hero-sub animate-slide-up delay-1">Toshkentning eng yangi va halol mol go'shti</p>
+      <div class="hero-cards animate-slide-up delay-2">
+        <div class="hcard" id="hcard-avail" onclick="UI.handleAvailClick()">
+          <div class="hcard-icon">&#127829;</div>
+          <div class="hcard-label">Mol go'shti</div>
+          <div class="hcard-val" id="hcard-avail-val">&#8212;</div>
+          <div class="hcard-hint" id="hcard-hint">Bosing &#8594; bog'laning</div>
+        </div>
+        <div class="hcard">
+          <div class="hcard-icon">&#128197;</div>
+          <div class="hcard-label">Keyingi so'yish</div>
+          <div class="hcard-val" id="hcard-date">&#8212;</div>
+          <div class="hcard-hint">Yangi mol sanasi</div>
+        </div>
+        <div class="hcard">
+          <div class="hcard-icon">&#9200;</div>
+          <div class="hcard-label">Ish vaqti</div>
+          <div class="hcard-val" id="hcard-hours">&#8212;</div>
+          <div class="hcard-hint" id="hcard-open-status">&#8212;</div>
+        </div>
+        <div class="hcard">
+          <div class="hcard-icon">&#128101;</div>
+          <div class="hcard-label">Bugungi mehmonlar</div>
+          <div class="hcard-val counter-val" id="hcard-visitors">0</div>
+          <div class="hcard-hint">Saytga tashrif</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNOUNCEMENT -->
+  <div class="announcement-bar" id="announcement-bar" style="display:none">
+    <span class="ann-icon">&#128226;</span>
+    <span id="announcement-text"></span>
+  </div>
+
+  <!-- STATS TICKER -->
+  <div class="stats-ticker">
+    <div class="ticker-track" id="ticker-track">
+      <span>&#128004; Umumiy tashrif: <b id="tick-total">0</b></span>
+      <span>&#128198; Bu hafta so'yilgan: <b id="tick-weekly">&#8212;</b></span>
+      <span>&#11088; Doimiy mijozlar: <b id="tick-loyal">&#8212;</b></span>
+      <span>&#128336; Oxirgi yangilanish: <b id="tick-updated">&#8212;</b></span>
+      <span>&#127829; Umumiy tashrif: <b id="tick-total2">0</b></span>
+      <span>&#128198; Bu hafta so'yilgan: <b id="tick-weekly2">&#8212;</b></span>
+    </div>
+  </div>
+
+  <!-- PRICES -->
+  <section class="section" id="prices-section">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2 class="section-title">Narxlar</h2>
+        <p class="section-sub">1 kilogram uchun narxlar</p>
+      </div>
+      <div class="price-grid" id="price-grid"></div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="section dark-section" id="calc-section">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2 class="section-title">Narx kalkulyatori</h2>
+        <p class="section-sub">Qancha go'sht kerakligini hisoblang</p>
+      </div>
+      <div class="calc-box">
+        <div class="calc-row">
+          <label>Go'sht turi</label>
+          <select id="calc-type"></select>
+        </div>
+        <div class="calc-row">
+          <label>Kilogram</label>
+          <div class="calc-kg-row">
+            <button class="kg-btn" onclick="Calc.adjust(-0.5)">&#8722;</button>
+            <span id="calc-kg">1.0</span>
+            <button class="kg-btn" onclick="Calc.adjust(+0.5)">+</button>
+          </div>
+        </div>
+        <div class="calc-result">
+          <span class="calc-result-label">Jami:</span>
+          <span class="calc-result-val" id="calc-total">0 so'm</span>
+        </div>
+        <button class="calc-call-btn" onclick="UI.handleAvailClick()">
+          &#128222; Buyurtma uchun qo'ng'iroq
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLAUGHTER HISTORY -->
+  <section class="section" id="history-section">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2 class="section-title">So'yish tarixi</h2>
+        <p class="section-sub">Oxirgi mollar haqida ma'lumot</p>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="section dark-section" id="location-section">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2 class="section-title">Manzil va ish vaqti</h2>
+        <p class="section-sub">Bizni toping</p>
+      </div>
+      <div class="location-grid">
+        <div class="loc-card">
+          <div class="loc-icon">&#128205;</div>
+          <div class="loc-label">Manzil</div>
+          <div class="loc-val" id="loc-address">&#8212;</div>
+          <a class="maps-btn" id="maps-link" href="#" target="_blank">Xaritada ko'rish &#8594;</a>
+        </div>
+        <div class="loc-card">
+          <div class="loc-icon">&#128336;</div>
+          <div class="loc-label">Ish vaqti</div>
+          <div class="loc-val" id="loc-hours">&#8212;</div>
+          <div class="loc-status" id="loc-open-badge">&#8212;</div>
+        </div>
+        <div class="loc-card clickable" onclick="UI.handleAvailClick()">
+          <div class="loc-icon">&#128222;</div>
+          <div class="loc-label">Telefon</div>
+          <div class="loc-val" id="loc-phone">&#8212;</div>
+          <div class="loc-hint">Bosing &#8594; qo'ng'iroq</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-name" id="footer-name">Halol Go'sht</div>
+    <div class="footer-sub">Yangi &#8226; Halol &#8226; Sifatli</div>
+    <div class="footer-stats">Saytga jami tashrif: <b id="footer-visits">0</b></div>
+  </footer>
+</div>
+
+<!-- ========== PHONE MODAL ========== -->
+<div class="modal-bg" id="phone-modal">
+  <div class="modal-box animate-pop">
+    <div class="modal-header">&#128222; Qassob bilan bog'laning</div>
+    <div class="modal-phone" id="modal-phone-num">+998 90 000 00 00</div>
+    <div class="modal-name" id="modal-contact-name">Bosh qassob</div>
+    <button class="modal-call-btn" id="modal-call-btn">&#128242; Qo'ng'iroq qilish</button>
+    <button class="modal-close-btn" onclick="UI.closeModal()">Yopish</button>
+  </div>
+</div>
+
+<!-- ========== DEBT DETAIL MODAL ========== -->
+<div class="modal-bg" id="debt-detail-modal">
+  <div class="modal-box debt-detail-box animate-pop">
+    <div class="dd-header">
+      <span class="dd-title">&#128203; Qarzdor ma'lumoti</span>
+      <button class="dd-close" onclick="Admin.closeDebtDetail()">&#215;</button>
+    </div>
+    <div class="dd-body">
+      <div class="dd-row"><span class="dd-lbl">&#128100; Ism</span><span class="dd-val" id="dd-name">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#128222; Telefon</span><span class="dd-val" id="dd-phone">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#127829; Go'sht turi</span><span class="dd-val" id="dd-meat">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#9878; Kilogram</span><span class="dd-val" id="dd-kg">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#128176; Narx/kg</span><span class="dd-val" id="dd-price">&#8212;</span></div>
+      <div class="dd-row highlight"><span class="dd-lbl">&#128184; Jami qarz</span><span class="dd-val" id="dd-sum">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#128197; Qo'shilgan</span><span class="dd-val" id="dd-date">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#128004; So'yish sanasi</span><span class="dd-val" id="dd-slaughter">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#128221; Izoh</span><span class="dd-val" id="dd-note">&#8212;</span></div>
+      <div class="dd-row"><span class="dd-lbl">&#9989; Holat</span><span class="dd-val dd-status" id="dd-status">&#8212;</span></div>
+    </div>
+    <div class="dd-actions">
+      <button class="debt-pay-btn full-pay-btn" id="dd-pay-btn">&#10003; To'landi deb belgilash</button>
+      <button class="dd-tg-btn" id="dd-tg-btn" style="display:none">&#9992;&#65039; Telegram</button>
+      <button class="dd-wa-btn" id="dd-wa-btn" style="display:none">&#128172; WhatsApp</button>
+      <button class="dd-sms-btn" id="dd-sms-btn" style="display:none">&#128242; SMS</button>
+      <button class="dd-edit-btn" id="dd-edit-btn">&#9998; Tahrirlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DEBT EDIT MODAL ========== -->
+<div class="modal-bg" id="debt-edit-modal">
+  <div class="modal-box debt-edit-box animate-pop">
+    <div class="dd-header">
+      <span class="dd-title">&#9998; Qarzdorni tahrirlash</span>
+      <button class="dd-close" onclick="Admin.closeDebtEdit()">&#215;</button>
+    </div>
+    <div class="de-grid">
+      <div class="de-field"><label>Ism / Familiya</label><input type="text" id="de-name" placeholder="Ism Familiya" /></div>
+      <div class="de-field"><label>Telefon</label><input type="tel" id="de-phone" placeholder="+998 90 ..." /></div>
+      <div class="de-field"><label>Go'sht turi</label><input type="text" id="de-meat" placeholder="Mol go'shti ..." /></div>
+      <div class="de-field"><label>Kilogram</label><input type="number" id="de-kg" placeholder="0.0" step="0.5" min="0" /></div>
+      <div class="de-field"><label>Narx/kg (so'm)</label><input type="number" id="de-price" placeholder="Avtomatik" /></div>
+      <div class="de-field"><label>Jami sum (so'm)</label><input type="number" id="de-sum" placeholder="Avtomatik" /></div>
+      <div class="de-field full-width"><label>Izoh</label><input type="text" id="de-note" placeholder="Qo'shimcha izoh ..." /></div>
+    </div>
+    <div class="dd-actions">
+      <button class="adm-save-btn" id="de-save-btn" style="flex:1">&#128190; Saqlash</button>
+      <button class="modal-close-btn" onclick="Admin.closeDebtEdit()" style="flex:1">Bekor qilish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="login-page" class="fullpage" style="display:none">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">&#128272;</div>
+      <h2 class="login-title">Admin kirish</h2>
+      <p class="login-sub">Faqat ruxsatli foydalanuvchilar</p>
+      <div class="form-group">
+        <label>Login</label>
+        <input type="text" id="lu" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label>Parol</label>
+        <input type="password" id="lp" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
+          onkeydown="if(event.key==='Enter') Auth.login()" />
+      </div>
+      <button class="login-btn" onclick="Auth.login()">Kirish</button>
+      <div class="login-err" id="lerr">Login yoki parol noto'g'ri!</div>
+      <button class="back-to-site" onclick="App.showPage('public')">&#8592; Saytga qaytish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN PAGE ========== -->
+<div id="admin-page" class="fullpage" style="display:none">
+  <div class="adm-navbar">
+    <span class="adm-title">&#9881; Admin panel</span>
+    <div class="adm-nav-right">
+      <button class="adm-preview-btn" onclick="App.showPage('public')">&#128065; Ko'rish</button>
+      <button class="adm-logout-btn" onclick="App.showPage('public')">Chiqish</button>
+    </div>
+  </div>
+
+  <div class="adm-body">
+
+    <div class="sync-indicator">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">Firebase bilan ulandi</span>
+      <span style="flex:1"></span>
+      <span style="font-size:11px;opacity:0.5">Barcha o'zgarishlar real-time saqlanadi</span>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#127829; Go'sht mavjudligi</div>
+      <div class="toggle-row">
+        <span>Hozir mol go'shti bormi?</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="adm-avail" checked onchange="Admin.saveAvail()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128226; E'lon (bosh sahifada ko'rinadi)</div>
+      <div class="adm-row">
+        <input type="text" id="adm-ann" placeholder="Masalan: Yangi mol keldi! Bugun chegirma 10%" />
+        <button class="adm-save-btn" onclick="Admin.saveAnnouncement()">Saqlash</button>
+      </div>
+      <div class="adm-row" style="margin-top:10px">
+        <label class="toggle-switch" style="margin-right:10px">
+          <input type="checkbox" id="adm-ann-show" onchange="Admin.saveAnnouncement()">
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size:14px;color:#aaa">E'lonni ko'rsatish</span>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128222; Telefon ma'lumotlari</div>
+      <div class="adm-row">
+        <input type="tel" id="adm-phone" placeholder="+998 90 123 45 67" />
+      </div>
+      <div class="adm-row" style="margin-top:9px">
+        <input type="text" id="adm-cname" placeholder="Ism (masalan: Abdulloh aka)" />
+        <button class="adm-save-btn" onclick="Admin.savePhone()">Saqlash</button>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#9200; Ish vaqti va manzil</div>
+      <div class="adm-row">
+        <input type="text" id="adm-hours" placeholder="Ish vaqti (masalan: 06:00 - 20:00)" />
+      </div>
+      <div class="adm-row" style="margin-top:9px">
+        <input type="text" id="adm-address" placeholder="Manzil" />
+        <button class="adm-save-btn" onclick="Admin.saveLocation()">Saqlash</button>
+      </div>
+      <div class="adm-row" style="margin-top:9px">
+        <input type="text" id="adm-maps" placeholder="Google Maps havolasi" />
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128197; Keyingi so'yish sanasi</div>
+      <div class="adm-row">
+        <input type="date" id="adm-date" />
+        <button class="adm-save-btn" onclick="Admin.saveDate()">Saqlash</button>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128203; So'yish tarixi (qo'shish)</div>
+      <div class="adm-row">
+        <input type="date" id="hist-date" />
+        <input type="text" id="hist-note" placeholder="Izoh (masalan: 2 bosh mol, 350 kg)" style="flex:2" />
+        <button class="adm-save-btn" onclick="Admin.addHistory()">Qo'sh</button>
+      </div>
+      <div class="adm-history-preview" id="adm-history-preview"></div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128176; Narxlarni boshqarish</div>
+      <div id="adm-prices"></div>
+      <div class="adm-add-row">
+        <input type="text" id="new-pname" placeholder="Go'sht turi" />
+        <input type="number" id="new-pprice" placeholder="Narx" style="width:110px" />
+        <button class="adm-add-btn" onclick="Admin.addPrice()">+ Qo'sh</button>
+      </div>
+      <button class="adm-save-btn full-btn" onclick="Admin.savePrices()">&#128190; Narxlarni saqlash</button>
+    </div>
+
+    <!-- QARZDORLAR -->
+    <div class="adm-card debt-card">
+      <div class="adm-card-title">&#128184; Qarzdorlar ro'yxati</div>
+
+      <div class="debt-summary">
+        <div class="debt-sum-box">
+          <div class="debt-sum-val" id="debt-total-sum">0 so'm</div>
+          <div class="debt-sum-lbl">Jami to'lanmagan qarz</div>
+        </div>
+        <div class="debt-sum-box">
+          <div class="debt-sum-val" id="debt-count">0 kishi</div>
+          <div class="debt-sum-lbl">To'lanmagan</div>
+        </div>
+        <div class="debt-sum-box">
+          <div class="debt-sum-val green" id="debt-paid-sum">0 so'm</div>
+          <div class="debt-sum-lbl">To'langan</div>
+        </div>
+        <div class="debt-sum-box">
+          <div class="debt-sum-val green" id="debt-paid-count">0 ta</div>
+          <div class="debt-sum-lbl">To'langan yozuvlar</div>
+        </div>
+      </div>
+
+      <div class="debt-add-section">
+        <div class="debt-add-title">&#10133; Yangi qarzdor qo'shish</div>
+        <div class="debt-add-grid2">
+          <div class="de-field">
+            <label>Ism / Familiya *</label>
+            <input type="text" class="debt-input" id="debt-name" placeholder="Abdulloh Toshmatov" />
+          </div>
+          <div class="de-field">
+            <label>Telefon raqam</label>
+            <input type="tel" class="debt-input" id="debt-phone" placeholder="+998 90 ..." />
+          </div>
+          <div class="de-field">
+            <label>Go'sht turi *</label>
+            <select class="debt-input debt-select" id="debt-meat"></select>
+          </div>
+          <div class="de-field">
+            <label>So'yish sanasi</label>
+            <select class="debt-input debt-select" id="debt-slaughter-date"></select>
+          </div>
+          <div class="de-field">
+            <label>Kilogram</label>
+            <input type="number" class="debt-input" id="debt-kg" placeholder="0.0" step="0.5" min="0" oninput="Admin.calcDebtSum()" />
+          </div>
+          <div class="de-field">
+            <label>Narx/kg (avtomatik)</label>
+            <input type="number" class="debt-input" id="debt-price-per-kg" placeholder="So'm/kg" readonly style="opacity:0.7" />
+          </div>
+          <div class="de-field">
+            <label>Jami sum (so'm)</label>
+            <input type="number" class="debt-input" id="debt-sum" placeholder="Avtomatik hisoblanadi" />
+          </div>
+          <div class="de-field">
+            <label>Izoh</label>
+            <input type="text" class="debt-input" id="debt-note-inp" placeholder="Qo'shimcha ma'lumot..." />
+          </div>
+        </div>
+        <button class="debt-add-btn-main" onclick="Admin.addDebt()">+ Qarzdor qo'shish</button>
+      </div>
+
+      <div class="debt-filter-bar">
+        <div class="debt-search-wrap">
+          <span class="debt-search-icon">&#128269;</span>
+          <input type="text" class="debt-search-inp" id="debt-search"
+            placeholder="Ism, telefon yoki go'sht turi bo'yicha qidirish..."
+            oninput="Admin.setDebtSearch(this.value)" />
+        </div>
+        <div class="debt-filter-right">
+          <select class="debt-filter-date" id="debt-date-filter" onchange="Admin.setDebtDateFilter(this.value)">
+            <option value="">Barcha sanalar</option>
+          </select>
+          <button class="toggle-paid-btn" id="toggle-paid-btn" onclick="Admin.toggleShowPaid()">
+            &#10003; To'langanlarni ko'rish
+          </button>
+        </div>
+      </div>
+
+      <div class="debt-list" id="debt-list">
+        <div class="debt-empty">Hali qarzdor yo'q</div>
+      </div>
+    </div>
+
+    <!-- 1 OYDAN ORTIQ -->
+    <div class="adm-card inactive-card">
+      <div class="adm-card-title">&#9888;&#65039; 1 oydan ortiq to'lamagan qarzdorlar</div>
+      <div class="inactive-summary">
+        <div class="debt-sum-box">
+          <div class="debt-sum-val red" id="inactive-debt-count">0 kishi</div>
+          <div class="debt-sum-lbl">Faol emas (1 oy+)</div>
+        </div>
+        <div class="debt-sum-box">
+          <div class="debt-sum-val red" id="inactive-debt-total">0 so'm</div>
+          <div class="debt-sum-lbl">Jami qarz</div>
+        </div>
+      </div>
+
+      <div class="inactive-debt-list" id="inactive-debt-list">
+        <div class="debt-empty">Yuklanmoqda...</div>
+      </div>
+
+      <div class="sms-section">
+        <div class="sms-section-title">&#128232; Hammaga xabar yuborish</div>
+        <div class="sms-phones-hint" id="sms-phones-hint"></div>
+
+        <div class="sms-msg-wrap">
+          <label class="sms-msg-label">&#9998;&#65039; Xabar matni (tahrirlang):</label>
+          <textarea class="sms-msg-textarea" id="sms-message-text" rows="3">Assalomu alaykum! Sizda go'sht do'konida to'lanmagan qarz bor. Iltimos, qarzingizni to'lang. Rahmat!</textarea>
+          <button class="adm-save-btn sms-save-btn" onclick="Admin.saveSmsText()">&#128190; Matnni saqlash</button>
+        </div>
+
+        <div class="msg-btns-row">
+          <button class="wa-send-btn" id="send-wa-btn" onclick="Admin.sendWhatsAppToInactive()">
+            &#128172; WhatsApp
+          </button>
+          <button class="tg-send-btn" id="send-tg-btn" onclick="Admin.sendTelegramToInactive()">
+            &#9992;&#65039; Telegram
+          </button>
+          <button class="sms-send-btn" id="send-sms-btn" onclick="Admin.sendSmsToInactive()">
+            &#128242; SMS
+          </button>
+        </div>
+        <div class="sms-note">
+          * WhatsApp: xabar avtomatik joylashadi, yuborishni tasdiqlang<br>
+          * Telegram: har bir raqamga chat ochiladi, xabar clipboard da bo'ladi<br>
+          * SMS: qurilmangiz SMS ilovasi orqali yuboriladi (Android 12+ da matn bo'sh bo'lishi mumkin)
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-title">&#128101; Tashrif statistikasi</div>
+      <div class="visitor-stats" id="visitor-stats"></div>
+      <button class="adm-save-btn"
+        style="margin-top:14px;background:rgba(74,26,26,0.8);border:1px solid #6b2d2d"
+        onclick="Admin.resetVisitors()">&#128465; Statistikani tozalash</button>
+    </div>
+
+    <div class="adm-card pw-card">
+      <div class="adm-card-title">&#128272; Parol va login o'zgartirish</div>
+      <div class="pw-grid">
+        <div class="de-field full-width">
+          <label>Joriy parol</label>
+          <input type="password" id="pw-old" placeholder="Hozirgi parolni kiriting" />
+        </div>
+        <div class="de-field">
+          <label>Yangi login (ixtiyoriy)</label>
+          <input type="text" id="pw-user" placeholder="admin" />
+        </div>
+        <div class="de-field">
+          <label>Yangi parol</label>
+          <input type="password" id="pw-new" placeholder="Yangi parol (min. 4 belgi)" />
+        </div>
+        <div class="de-field full-width">
+          <label>Yangi parolni tasdiqlang</label>
+          <input type="password" id="pw-conf" placeholder="Qayta kiriting" />
+        </div>
+      </div>
+      <div class="pw-err" id="pw-err" style="display:none"></div>
+      <button class="adm-save-btn" style="margin-top:12px;width:100%" onclick="Admin.changePassword()">
+        &#128272; Parolni yangilash
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="admin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
